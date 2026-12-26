@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>A lens that turns day into night</title>
+<style>
+  body { margin: 0; color: #fff; font-family: Inter, system-ui, sans-serif; }
+  .scene { position: relative; height: 100vh; overflow: hidden; touch-action: pan-y; --x: 68%; --y: 45%; }
+  .world { position: absolute; inset: 0; background: linear-gradient(var(--sky1), var(--sky2)); }
+  .world i { position: absolute; left: 62%; top: 14%; width: 34vmin; height: 34vmin; border-radius: 50%; background: var(--orb); }
+  .world svg { position: absolute; left: 0; bottom: -1px; width: 100%; height: 62%; }
+  .world h1 { position: absolute; left: 6vw; top: 12vh; margin: 0; font-size: clamp(50px, 13vw, 160px); line-height: .92; letter-spacing: -.05em; }
+  .day   { --sky1: #1d8bf0; --sky2: #bdeeff; --orb: #ffe45c; --far: #6cc4e8; --near: #ff6f61; --win: #ffd3c7; }
+  .night { --sky1: #05082b; --sky2: #5b2fa8; --orb: #eef1ff; --far: #2b2380; --near: #120b45; --win: #ffd84d; }
+
+  /* The effect: the night world is only visible inside a circle */
+  .night { color: #ffd84d; clip-path: circle(clamp(90px, 24vmin, 220px) at var(--x) var(--y)); }
+</style>
+
+<div class="scene">
+  <div class="world day"><i></i><h1>Good<br>day</h1></div>
+  <div class="world night" aria-hidden="true"><i></i><h1>Good<br>night</h1></div>
+</div>
+
+<script>
+  // Draw the same town in both worlds; CSS variables give each one its own colors
+  const town = `<svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice"><path fill="var(--far)" d="M0 180h120v-60h110v90h90V90h130v120h100v-80h140v60h110V70h120v130h120v-70h160v270H0Z"/><path fill="var(--near)" d="M0 260h160v-70h150v90h110V170h170v110h120v-60h170v80h130v-110h190v210H0Z"/><g fill="var(--win)">${[190, 240, 450, 500, 550, 740, 800, 1040, 1100].map((x, i) => `<rect x="${x}" y="${i % 2 ? 250 : 290}" width="24" height="34" rx="3"/>`).join('')}</g></svg>`;
+  document.querySelectorAll('.world').forEach(w => w.insertAdjacentHTML('beforeend', town));
+  const scene = document.querySelector('.scene');
+  scene.addEventListener('pointermove', e => {
+    const box = scene.getBoundingClientRect();
+    scene.style.setProperty('--x', e.clientX - box.left + 'px');
+    scene.style.setProperty('--y', e.clientY - box.top + 'px');
+  });
+</script>
+</html>

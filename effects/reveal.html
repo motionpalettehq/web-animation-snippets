@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Sections that rise in</title>
+<style>
+  body { margin: 0; color: #fff; font: 600 18px/1.5 Inter, system-ui, sans-serif; }
+  section { position: relative; min-height: 100vh; display: grid; place-content: center; text-align: center; overflow: hidden; isolation: isolate; }
+  h2 { margin: 0; font-size: clamp(44px, 11vw, 120px); line-height: 1; letter-spacing: -.04em; }
+  p { margin: 18px 0 0; }
+  .sun { position: absolute; left: 50%; top: 62%; width: 62vmin; height: 62vmin; margin-left: -31vmin; border-radius: 50%; z-index: -1; }
+  .dawn  { background: linear-gradient(#3b4fc4, #f07ba8 62%, #ffc08a); }
+  .noon  { background: linear-gradient(#0b7fe0, #5cc8f5 70%, #c9f2ff); }
+  .night { background: linear-gradient(#070b2c, #2a2f86 70%, #6a4fc0); }
+  .dawn .sun  { background: linear-gradient(#ff9a4d, #f0405e); }
+  .noon .sun  { background: linear-gradient(#ffb21f, #ff6a2b); top: 12%; }
+  .night .sun { background: linear-gradient(120deg, #ff6fae, #6b4bff); top: 20%; }
+
+  /* The effect: start low and see-through, end in place */
+  .rise { opacity: 0; transform: translateY(80px) scale(.94); transition: opacity .8s, transform 1s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--i, 0) * .14s); }
+  .in .rise { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .rise { opacity: 1; transform: none; transition: none; } }
+</style>
+
+<section class="dawn"><i class="sun rise"></i><h2 class="rise" style="--i:1">Wake up</h2><p class="rise" style="--i:2">The harbor turns pink at six.</p></section>
+<section class="noon"><i class="sun rise"></i><h2 class="rise" style="--i:1">Set sail</h2><p class="rise" style="--i:2">Nothing but blue until lunch.</p></section>
+<section class="night"><i class="sun rise"></i><h2 class="rise" style="--i:1">Drift off</h2><p class="rise" style="--i:2">The moon does the rest.</p></section>
+
+<script>
+  // Add the class "in" when a section is 35% visible
+  const watch = new IntersectionObserver(list => list.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { threshold: .35 });
+  document.querySelectorAll('section').forEach(s => watch.observe(s));
+</script>
+</html>
